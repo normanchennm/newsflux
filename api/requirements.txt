@@ -1,0 +1,9 @@
+azure-functions
+feedparser
+httpx
+vaderSentiment
+beautifulsoup4
+python-dateutil
+yfinance
+openai
+numpy
