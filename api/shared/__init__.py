@@ -12,6 +12,7 @@ from bs4 import BeautifulSoup
 from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
 
 FEEDS = [
+    ("FinancialJuice", "https://www.financialjuice.com/feed.ashx?xy=rss", "markets"),
     ("CNBC Top News", "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100003114", "markets"),
     ("MarketWatch Top", "https://feeds.marketwatch.com/marketwatch/topstories", "markets"),
     ("MarketWatch Markets", "https://feeds.marketwatch.com/marketwatch/marketpulse", "markets"),

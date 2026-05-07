@@ -1154,9 +1154,11 @@ body {
     // ---- Polling (SWA mode — no WebSocket) ----
     let _prevArticleIds = new Set();
 
+    const API_BASE = 'https://newsflux-api.azurewebsites.net';
+
     async function pollArticles() {
         try {
-            const resp = await fetch('/api/articles?limit=500');
+            const resp = await fetch(`${API_BASE}/api/articles?limit=500`);
             const data = await resp.json();
 
             if (!state.connected) {
@@ -1328,18 +1330,20 @@ body {
     // AI Brief
     async function fetchBrief() {
         const provider = dom.briefProvider.value;
-        dom.briefContent.innerHTML = '<div style="color:var(--text-muted);">Generating market brief...</div>';
+        dom.briefContent.innerHTML = '<div style="color:var(--text-muted);">Generating market brief (GPT-5.3 reasoning takes ~30s)...</div>';
         try {
-            const resp = await fetch(`/api/brief?provider=${provider}`);
+            const resp = await fetch(`${API_BASE}/api/brief?provider=${provider}`);
             const data = await resp.json();
-            // Convert markdown-like bold to HTML
-            let html = data.brief
-                .replace(/\*\*(.+?)\*\*/g, '<strong style="color:var(--text-primary)">$1</strong>')
+            // Convert markdown bold, headers, bullets to HTML
+            let html = (data.brief || '')
+                .replace(/\*\*(.+?)\*\*/g, '<strong style="color:var(--accent-blue);">$1</strong>')
+                .replace(/^- /gm, '&bull; ')
+                .replace(/\n\n/g, '<br><br>')
                 .replace(/\n/g, '<br>');
             dom.briefContent.innerHTML = html;
             dom.briefContent._loaded = true;
-            const ago = data.generated_at ? new Date(data.generated_at).toLocaleTimeString() : '?';
-            dom.briefMeta.innerHTML = `Generated at ${ago} by <strong>${data.model}</strong> (${data.provider}) from ${data.headline_count} headlines. Auto-refreshes every 5 min.`;
+            const ago = data.generated_at ? new Date(data.generated_at).toLocaleTimeString() : '';
+            dom.briefMeta.innerHTML = ago ? `Generated at ${ago} by GPT-5.3. Auto-refreshes every 5 min.` : '';
         } catch(e) {
             dom.briefContent.innerHTML = `<div style="color:var(--accent-red);">Error: ${e.message}</div>`;
         }
@@ -1347,11 +1351,65 @@ body {
 
     // 0DTE Dashboard
     const expirySelect = $('#expirySelect');
+
+    function renderZeroDteData(data) {
+        let html = '';
+        for (const [sym, info] of Object.entries(data)) {
+            if (info.error) { html += `<p style="color:var(--accent-red);">${sym}: ${info.error}</p>`; continue; }
+
+            const total = (info.call_prem || 0) + (info.put_prem || 0);
+            const callPct = total ? ((info.call_prem / total) * 100).toFixed(0) : 50;
+            const putPct = total ? ((info.put_prem / total) * 100).toFixed(0) : 50;
+            const pcColor = info.pc_ratio > 1.2 ? 'var(--accent-red)' : info.pc_ratio < 0.8 ? 'var(--accent-green)' : 'var(--text-muted)';
+            const bias = info.pc_ratio > 1.2 ? 'BEARISH' : info.pc_ratio < 0.8 ? 'BULLISH' : 'BALANCED';
+            const biasColor = info.pc_ratio > 1.2 ? 'var(--accent-red)' : info.pc_ratio < 0.8 ? 'var(--accent-green)' : 'var(--text-muted)';
+
+            html += `
+            <div style="margin-bottom:16px;">
+              <div style="font-size:14px;font-weight:bold;margin-bottom:6px;">${sym} <span style="color:var(--text-muted);font-size:11px;">${info.expiry} | Spot: ${info.spot}</span></div>
+
+              <div style="font-size:11px;margin-bottom:6px;">
+                <span style="color:${biasColor};font-weight:bold;">${bias}</span>
+                <span style="color:var(--text-muted);"> | P/C: </span><span style="color:${pcColor};font-weight:bold;">${info.pc_ratio}</span>
+                <span style="color:var(--text-muted);"> | Call Vol: ${(info.call_vol||0).toLocaleString()} | Put Vol: ${(info.put_vol||0).toLocaleString()}</span>
+              </div>
+
+              <!-- Premium flow bar -->
+              <div style="display:flex;align-items:center;gap:4px;font-size:10px;margin-bottom:8px;">
+                <span style="color:var(--accent-red);width:70px;text-align:right;">$${((info.put_prem||0)/1e6).toFixed(1)}M</span>
+                <div style="flex:1;height:12px;background:var(--bg-input);border-radius:6px;overflow:hidden;display:flex;">
+                  <div style="width:${putPct}%;background:var(--accent-red);"></div>
+                  <div style="width:${callPct}%;background:var(--accent-green);"></div>
+                </div>
+                <span style="color:var(--accent-green);width:70px;">$${((info.call_prem||0)/1e6).toFixed(1)}M</span>
+              </div>
+
+              <!-- Top volume strikes -->
+              <table style="width:100%;border-collapse:collapse;font-size:11px;">
+                <tr style="color:var(--text-muted);font-size:10px;">
+                  <th style="padding:2px 6px;text-align:left;">Type</th><th>Strike</th><th>Volume</th><th>OI</th><th>IV</th>
+                </tr>
+                ${(info.top_volume||[]).map(t => {
+                    const tc = t.type === 'CALL' ? 'var(--accent-green)' : 'var(--accent-red)';
+                    return `<tr style="border-bottom:1px solid var(--border);">
+                      <td style="padding:2px 6px;color:${tc};font-weight:bold;">${t.type}</td>
+                      <td style="padding:2px 6px;font-family:monospace;">${t.strike}</td>
+                      <td style="padding:2px 6px;font-family:monospace;font-weight:bold;">${t.volume.toLocaleString()}</td>
+                      <td style="padding:2px 6px;">${t.oi.toLocaleString()}</td>
+                      <td style="padding:2px 6px;">${t.iv}%</td>
+                    </tr>`;
+                }).join('')}
+              </table>
+            </div>`;
+        }
+        return html;
+    }
+
     async function fetchZeroDte() {
         const dte = expirySelect.value;
-        dom.zeroDteContent.innerHTML = '<div style="color:var(--text-muted);padding:20px;text-align:center;">Loading macro + GEX + whale data...<br>(takes ~15 sec)</div>';
+        dom.zeroDteContent.innerHTML = '<div style="color:var(--text-muted);padding:20px;text-align:center;">Loading options data...</div>';
         try {
-            const resp = await fetch(`/api/zero-dte?dte=${dte}`);
+            const resp = await fetch(`${API_BASE}/api/zerodte?dte=${dte}`);
             const html = await resp.text();
             dom.zeroDteContent.innerHTML = html;
             dom.zeroDteContent._loaded = true;

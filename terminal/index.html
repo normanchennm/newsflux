@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NewsFlux Terminal</title>
+<style>
+/* ================================================================
+   NEWSFLUX TERMINAL — Dark trading terminal theme
+   ================================================================ */
+
+:root {
+    --bg-primary: #0a0e17;
+    --bg-secondary: #111827;
+    --bg-card: #151d2e;
+    --bg-card-hover: #1a2438;
+    --bg-input: #1e293b;
+    --border: #1e293b;
+    --border-active: #3b82f6;
+    --text-primary: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --accent-blue: #3b82f6;
+    --accent-green: #10b981;
+    --accent-red: #ef4444;
+    --accent-yellow: #f59e0b;
+    --accent-purple: #8b5cf6;
+    --accent-orange: #f97316;
+    --sentiment-bullish: #10b981;
+    --sentiment-bearish: #ef4444;
+    --sentiment-neutral: #64748b;
+    --high: #ef4444;
+    --medium: #f59e0b;
+    --low: #64748b;
+    --scrollbar-bg: #111827;
+    --scrollbar-thumb: #334155;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    overflow: hidden;
+    height: 100vh;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--scrollbar-bg); }
+::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+/* ---- HEADER ---- */
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 16px;
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border);
+    height: 48px;
+    flex-shrink: 0;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.logo {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--accent-blue);
+    font-family: 'Consolas', 'SF Mono', monospace;
+}
+
+.logo span { color: var(--text-muted); font-weight: 400; }
+
+.connection-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: monospace;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent-red);
+    transition: background 0.3s;
+}
+
+.status-dot.connected { background: var(--accent-green); box-shadow: 0 0 6px var(--accent-green); }
+
+.header-stats {
+    display: flex;
+    gap: 16px;
+    font-size: 11px;
+    font-family: monospace;
+    color: var(--text-muted);
+}
+
+.header-stats .stat-value { color: var(--text-primary); }
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.icon-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 5px 8px;
+    border-radius: 4px;
+    font-size: 14px;
+    transition: all 0.2s;
+}
+
+.icon-btn:hover { border-color: var(--border-active); color: var(--text-primary); }
+.icon-btn.active { border-color: var(--accent-blue); color: var(--accent-blue); background: rgba(59,130,246,0.1); }
+
+/* ---- TICKER TAPE ---- */
+.ticker-tape {
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+    height: 32px;
+    flex-shrink: 0;
+}
+
+/* ---- TOOLBAR ---- */
+.toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: var(--bg-primary);
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+    flex-shrink: 0;
+}
+
+.search-box {
+    display: flex;
+    align-items: center;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0 10px;
+    flex: 0 1 280px;
+    min-width: 180px;
+}
+
+.search-box:focus-within { border-color: var(--border-active); }
+
+.search-box input {
+    background: none;
+    border: none;
+    color: var(--text-primary);
+    padding: 6px 8px;
+    font-size: 13px;
+    width: 100%;
+    outline: none;
+}
+
+.search-box input::placeholder { color: var(--text-muted); }
+
+.search-icon { color: var(--text-muted); font-size: 13px; }
+
+.filter-group {
+    display: flex;
+    gap: 4px;
+}
+
+.filter-btn {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    transition: all 0.15s;
+    white-space: nowrap;
+}
+
+.filter-btn:hover { border-color: var(--text-muted); color: var(--text-secondary); }
+.filter-btn.active { border-color: var(--accent-blue); color: var(--accent-blue); background: rgba(59,130,246,0.08); }
+
+.filter-select {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    padding: 5px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    cursor: pointer;
+    outline: none;
+    text-transform: uppercase;
+}
+
+.filter-select:focus { border-color: var(--border-active); }
+
+.spacer { flex: 1; }
+
+/* ---- MAIN LAYOUT ---- */
+.main-container {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+    height: calc(100vh - 48px - 32px - 44px);
+}
+
+/* ---- NEWS FEED ---- */
+.feed-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-width: 0;
+}
+
+.feed-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 16px;
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    flex-shrink: 0;
+}
+
+.feed-count { color: var(--accent-blue); font-family: monospace; }
+
+.feed-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0;
+}
+
+/* ---- ARTICLE CARD ---- */
+.article {
+    display: flex;
+    gap: 12px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+    cursor: pointer;
+    animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.article:hover { background: var(--bg-card-hover); }
+
+.article-importance {
+    width: 3px;
+    border-radius: 2px;
+    flex-shrink: 0;
+    align-self: stretch;
+}
+
+.article-importance.high { background: var(--high); }
+.article-importance.medium { background: var(--medium); }
+.article-importance.low { background: var(--low); }
+
+.article-time {
+    font-family: 'Consolas', 'SF Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    flex-shrink: 0;
+    width: 55px;
+    padding-top: 2px;
+}
+
+.article-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.article-source {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 1px 6px;
+    border-radius: 2px;
+    margin-right: 8px;
+    flex-shrink: 0;
+}
+
+.article-title {
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+}
+
+.article-summary {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-bottom: 4px;
+}
+
+.article-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.ticker-tag {
+    font-family: 'Consolas', 'SF Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 5px;
+    border-radius: 2px;
+    background: rgba(59,130,246,0.12);
+    color: var(--accent-blue);
+    border: 1px solid rgba(59,130,246,0.2);
+}
+
+.sentiment-badge {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 2px;
+    text-transform: uppercase;
+}
+
+.sentiment-badge.bullish { background: rgba(16,185,129,0.12); color: var(--sentiment-bullish); border: 1px solid rgba(16,185,129,0.2); }
+.sentiment-badge.bearish { background: rgba(239,68,68,0.12); color: var(--sentiment-bearish); border: 1px solid rgba(239,68,68,0.2); }
+.sentiment-badge.neutral { background: rgba(100,116,139,0.12); color: var(--sentiment-neutral); border: 1px solid rgba(100,116,139,0.2); }
+
+.article-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+/* Sentiment bar */
+.sentiment-bar {
+    width: 40px;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    position: relative;
+}
+
+.sentiment-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.3s;
+}
+
+/* ---- RIGHT SIDEBAR ---- */
+.sidebar {
+    width: 340px;
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.sidebar-tab-bar {
+    display: flex;
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+}
+
+.sidebar-tab {
+    flex: 1;
+    padding: 8px;
+    text-align: center;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s;
+}
+
+.sidebar-tab:hover { color: var(--text-secondary); }
+.sidebar-tab.active { color: var(--accent-blue); border-bottom-color: var(--accent-blue); }
+
+.sidebar-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+}
+
+/* Calendar event */
+.cal-event {
+    display: flex;
+    gap: 8px;
+    padding: 8px;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+}
+
+.cal-time {
+    font-family: monospace;
+    color: var(--text-muted);
+    font-size: 11px;
+    width: 50px;
+    flex-shrink: 0;
+}
+
+.cal-impact {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 5px;
+}
+
+.cal-impact.high { background: var(--high); }
+.cal-impact.medium { background: var(--medium); }
+.cal-impact.low { background: var(--low); }
+
+.cal-details { flex: 1; }
+.cal-country { font-size: 10px; color: var(--text-muted); text-transform: uppercase; }
+.cal-name { color: var(--text-primary); margin-top: 2px; }
+
+/* Alerts panel */
+.alert-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px;
+    background: var(--bg-card);
+    border-radius: 4px;
+    margin-bottom: 6px;
+    font-size: 12px;
+}
+
+.alert-keyword { color: var(--accent-yellow); font-family: monospace; }
+.alert-remove {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.alert-add {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 12px;
+}
+
+.alert-add input {
+    flex: 1;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 6px 8px;
+    color: var(--text-primary);
+    font-size: 12px;
+    outline: none;
+}
+
+.alert-add input:focus { border-color: var(--border-active); }
+
+.alert-add button {
+    background: var(--accent-blue);
+    border: none;
+    color: white;
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+/* Top stories */
+.top-story {
+    padding: 8px;
+    border-left: 2px solid var(--accent-yellow);
+    margin-bottom: 8px;
+    background: var(--bg-card);
+    border-radius: 0 4px 4px 0;
+    cursor: pointer;
+}
+
+.top-story:hover { background: var(--bg-card-hover); }
+
+.top-story .article-source { font-size: 9px; }
+.top-story .article-title { font-size: 12px; margin-top: 4px; }
+.top-story .article-time { font-size: 10px; margin-top: 4px; }
+
+/* TradingView widget area */
+.chart-container {
+    background: var(--bg-secondary);
+    border-radius: 4px;
+    overflow: hidden;
+    height: 220px;
+    margin-bottom: 8px;
+}
+
+/* ---- VOICE SQUAWK BAR ---- */
+.voice-bar {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 16px;
+    background: linear-gradient(90deg, rgba(139,92,246,0.08), rgba(59,130,246,0.08));
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    flex-shrink: 0;
+}
+
+.voice-bar.visible { display: flex; }
+
+.voice-label {
+    font-family: monospace;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--accent-purple);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.voice-text {
+    flex: 1;
+    color: var(--text-primary);
+    font-weight: 500;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.voice-sentiment { flex-shrink: 0; }
+
+/* ---- SOURCE COLORS ---- */
+.source-cnbc { background: rgba(0,133,202,0.15); color: #0085ca; }
+.source-wsj { background: rgba(255,255,255,0.1); color: #d4d4d4; }
+.source-reuters { background: rgba(255,140,0,0.15); color: #ff8c00; }
+.source-marketwatch { background: rgba(99,199,77,0.15); color: #63c74d; }
+.source-bloomberg { background: rgba(0,0,0,0.2); color: #f0f0f0; }
+.source-yahoo { background: rgba(106,13,173,0.15); color: #7c3aed; }
+.source-seeking { background: rgba(255,120,50,0.15); color: #ff7832; }
+.source-benzinga { background: rgba(0,195,255,0.15); color: #00c3ff; }
+.source-coindesk { background: rgba(247,147,26,0.15); color: #f7931a; }
+.source-zerohedge { background: rgba(255,215,0,0.15); color: #ffd700; }
+.source-fed { background: rgba(0,80,40,0.2); color: #10b981; }
+.source-bbc { background: rgba(187,0,0,0.15); color: #bb0000; }
+.source-ft { background: rgba(255,215,185,0.15); color: #fcd5b5; }
+.source-default { background: rgba(100,116,139,0.12); color: var(--text-secondary); }
+
+/* Hidden panels */
+.hidden { display: none !important; }
+
+/* Responsive */
+@media (max-width: 900px) {
+    .sidebar { display: none; }
+    .header-stats { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ================================================================ -->
+<!-- HEADER                                                           -->
+<!-- ================================================================ -->
+<div class="header">
+    <div class="header-left">
+        <div class="logo">NEWSFLUX <span>TERMINAL</span></div>
+        <div class="connection-status">
+            <div class="status-dot" id="statusDot"></div>
+            <span id="statusText">CONNECTING...</span>
+        </div>
+        <div class="header-stats">
+            <span>ARTICLES: <span class="stat-value" id="statArticles">0</span></span>
+            <span>FEEDS: <span class="stat-value" id="statFeeds">0</span></span>
+            <span>SOURCES: <span class="stat-value" id="statSources">0</span></span>
+        </div>
+    </div>
+    <div class="header-right">
+        <button class="icon-btn" id="btnVoice" title="Voice Squawk (Text-to-Speech)">&#128362; SQUAWK</button>
+        <button class="icon-btn" id="btnSound" title="Sound alerts for high-importance news">&#128264;</button>
+        <button class="icon-btn" id="btnPause" title="Pause feed">&#9208;</button>
+        <button class="icon-btn" id="btnSidebar" title="Toggle sidebar">&#9776;</button>
+    </div>
+</div>
+
+<!-- ================================================================ -->
+<!-- TICKER TAPE (TradingView widget)                                -->
+<!-- ================================================================ -->
+<div class="ticker-tape" id="tickerTape">
+    <div id="tradingview-ticker"></div>
+</div>
+
+<!-- ================================================================ -->
+<!-- TOOLBAR                                                         -->
+<!-- ================================================================ -->
+<div class="toolbar">
+    <div class="search-box">
+        <span class="search-icon">&#128269;</span>
+        <input type="text" id="searchInput" placeholder="Search headlines, tickers, keywords...">
+    </div>
+
+    <div class="filter-group" id="categoryFilters">
+        <button class="filter-btn active" data-cat="all">ALL</button>
+        <button class="filter-btn" data-cat="markets">MARKETS</button>
+        <button class="filter-btn" data-cat="equities">EQUITIES</button>
+        <button class="filter-btn" data-cat="macro">MACRO</button>
+        <button class="filter-btn" data-cat="earnings">EARNINGS</button>
+        <button class="filter-btn" data-cat="forex">FOREX</button>
+        <button class="filter-btn" data-cat="commodities">COMMODITIES</button>
+        <button class="filter-btn" data-cat="crypto">CRYPTO</button>
+        <button class="filter-btn" data-cat="tech">TECH</button>
+        <button class="filter-btn" data-cat="geopolitics">GEO</button>
+        <button class="filter-btn" data-cat="press">PRESS</button>
+    </div>
+
+    <div class="spacer"></div>
+
+    <select class="filter-select" id="sentimentFilter">
+        <option value="all">ALL SENTIMENT</option>
+        <option value="bullish">BULLISH</option>
+        <option value="bearish">BEARISH</option>
+        <option value="neutral">NEUTRAL</option>
+    </select>
+
+    <select class="filter-select" id="importanceFilter">
+        <option value="all">ALL IMPORTANCE</option>
+        <option value="high">HIGH</option>
+        <option value="medium">MEDIUM</option>
+        <option value="low">LOW</option>
+    </select>
+
+    <select class="filter-select" id="timeFilter">
+        <option value="15">LAST 15 MIN</option>
+        <option value="60">LAST 1 HR</option>
+        <option value="240">LAST 4 HR</option>
+        <option value="1440" selected>LAST 24 HR</option>
+        <option value="all">ALL TIME</option>
+    </select>
+</div>
+
+<!-- ================================================================ -->
+<!-- MAIN CONTENT                                                    -->
+<!-- ================================================================ -->
+<div class="main-container">
+    <!-- News feed -->
+    <div class="feed-panel">
+        <div class="feed-header">
+            <span>LIVE FEED</span>
+            <span class="feed-count" id="feedCount">0 articles</span>
+        </div>
+        <div class="feed-scroll" id="feedScroll"></div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-tab-bar">
+            <div class="sidebar-tab active" data-tab="topstories">TOP STORIES</div>
+            <div class="sidebar-tab" data-tab="aibrief">AI BRIEF</div>
+            <div class="sidebar-tab" data-tab="zeroDte">0DTE</div>
+            <div class="sidebar-tab" data-tab="alerts">ALERTS</div>
+            <div class="sidebar-tab" data-tab="chart">CHART</div>
+        </div>
+
+        <div class="sidebar-content" id="sidebarContent">
+            <!-- Top Stories (default) -->
+            <div id="tabTopStories"></div>
+
+            <!-- AI Brief -->
+            <div id="tabAiBrief" class="hidden">
+                <div style="display:flex;gap:6px;margin-bottom:12px;">
+                    <select class="filter-select" id="briefProvider" style="flex:1">
+                        <option value="gpt4o">GPT-4o</option>
+                        <option value="gpt53">GPT-5.3 Chat</option>
+                    </select>
+                    <button class="icon-btn" id="briefRefreshBtn" title="Refresh brief">&#8635;</button>
+                </div>
+                <div id="briefContent" style="font-size:12px;line-height:1.6;color:var(--text-secondary);">
+                    Click refresh or wait for auto-generation...
+                </div>
+                <div id="briefMeta" style="font-size:10px;color:var(--text-muted);margin-top:12px;"></div>
+            </div>
+
+            <!-- 0DTE Dashboard -->
+            <div id="tabZeroDte" class="hidden">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                    <select class="filter-select" id="expirySelect" style="flex:1;margin-right:6px;">
+                        <option value="0">0DTE (Today)</option>
+                        <option value="1">1DTE (Tomorrow)</option>
+                        <option value="7">7DTE</option>
+                        <option value="14">14DTE</option>
+                        <option value="30">30DTE</option>
+                        <option value="60">60DTE</option>
+                        <option value="120">120DTE</option>
+                    </select>
+                    <button class="icon-btn" id="zeroDteRefreshBtn" title="Refresh">&#8635;</button>
+                </div>
+                <div id="zeroDteContent" style="font-size:12px;color:var(--text-secondary);overflow-y:auto;max-height:calc(100vh - 200px);">
+                    Loading 0DTE data...
+                </div>
+            </div>
+
+            <!-- Alerts -->
+            <div id="tabAlerts" class="hidden">
+                <div class="alert-add">
+                    <input type="text" id="alertInput" placeholder="Add keyword or $TICKER alert...">
+                    <button id="alertAddBtn">+</button>
+                </div>
+                <div id="alertList"></div>
+                <div style="font-size:11px;color:var(--text-muted);margin-top:12px;">
+                    Alerts trigger sound + voice when a matching headline arrives.
+                </div>
+            </div>
+
+            <!-- Chart -->
+            <div id="tabChart" class="hidden">
+                <div class="chart-container" id="chartWidget"></div>
+                <div style="font-size:11px;color:var(--text-muted);margin-top:8px;">
+                    Click any $TICKER tag in the feed to load its chart.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ================================================================ -->
+<!-- VOICE SQUAWK BAR                                                -->
+<!-- ================================================================ -->
+<div class="voice-bar" id="voiceBar">
+    <span class="voice-label">&#128362; SQUAWK</span>
+    <span class="voice-text" id="voiceText">Waiting for high-importance news...</span>
+    <span class="voice-sentiment" id="voiceSentiment"></span>
+</div>
+
+<!-- ================================================================ -->
+<!-- TRADINGVIEW TICKER TAPE WIDGET                                  -->
+<!-- ================================================================ -->
+<script>
+(function() {
+    const container = document.getElementById('tradingview-ticker');
+    const script = document.createElement('script');
+    script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js';
+    script.async = true;
+    script.textContent = JSON.stringify({
+        "symbols": [
+            {"proName":"AMEX:SPY","title":"S&P 500"},
+            {"proName":"NASDAQ:QQQ","title":"Nasdaq"},
+            {"proName":"AMEX:DIA","title":"Dow 30"},
+            {"proName":"FX:EURUSD","title":"EUR/USD"},
+            {"proName":"COINBASE:BTCUSD","title":"BTC/USD"},
+            {"proName":"AMEX:GLD","title":"Gold"},
+            {"proName":"AMEX:USO","title":"Crude Oil"},
+            {"proName":"AMEX:UVXY","title":"VIX (UVXY)"},
+            {"proName":"NASDAQ:IEF","title":"Treasuries"},
+            {"proName":"FX:USDJPY","title":"USD/JPY"}
+        ],
+        "showSymbolLogo": false,
+        "isTransparent": true,
+        "displayMode": "adaptive",
+        "colorTheme": "dark",
+        "locale": "en"
+    });
+    container.appendChild(script);
+})();
+</script>
+
+<!-- ================================================================ -->
+<!-- APP LOGIC                                                       -->
+<!-- ================================================================ -->
+<script>
+(function() {
+    'use strict';
+
+    // ---- State ----
+    const state = {
+        articles: [],
+        filteredArticles: [],
+        ws: null,
+        connected: false,
+        paused: false,
+        voiceEnabled: false,
+        soundEnabled: false,
+        sidebarVisible: true,
+        alerts: JSON.parse(localStorage.getItem('nf_alerts') || '[]'),
+        activeCategory: 'all',
+        activeSentiment: 'all',
+        activeImportance: 'all',
+        activeTimeMinutes: 1440,       // default: last 24 hours
+        searchQuery: '',
+        currentChartTicker: 'SPY',
+        stats: {},
+        initDone: false,               // true after initial batch is loaded
+    };
+
+    // ---- DOM refs ----
+    const $ = (sel) => document.querySelector(sel);
+    const $$ = (sel) => document.querySelectorAll(sel);
+
+    const dom = {
+        statusDot: $('#statusDot'),
+        statusText: $('#statusText'),
+        statArticles: $('#statArticles'),
+        statFeeds: $('#statFeeds'),
+        statSources: $('#statSources'),
+        feedScroll: $('#feedScroll'),
+        feedCount: $('#feedCount'),
+        searchInput: $('#searchInput'),
+        sentimentFilter: $('#sentimentFilter'),
+        importanceFilter: $('#importanceFilter'),
+        btnVoice: $('#btnVoice'),
+        btnSound: $('#btnSound'),
+        btnPause: $('#btnPause'),
+        btnSidebar: $('#btnSidebar'),
+        sidebar: $('#sidebar'),
+        voiceBar: $('#voiceBar'),
+        voiceText: $('#voiceText'),
+        voiceSentiment: $('#voiceSentiment'),
+        alertInput: $('#alertInput'),
+        alertAddBtn: $('#alertAddBtn'),
+        alertList: $('#alertList'),
+        tabTopStories: $('#tabTopStories'),
+        tabAiBrief: $('#tabAiBrief'),
+        tabZeroDte: $('#tabZeroDte'),
+        zeroDteContent: $('#zeroDteContent'),
+        zeroDteRefreshBtn: $('#zeroDteRefreshBtn'),
+        tabAlerts: $('#tabAlerts'),
+        tabChart: $('#tabChart'),
+        chartWidget: $('#chartWidget'),
+        briefContent: $('#briefContent'),
+        briefMeta: $('#briefMeta'),
+        briefProvider: $('#briefProvider'),
+        briefRefreshBtn: $('#briefRefreshBtn'),
+    };
+
+    // ---- Source color mapping ----
+    function sourceClass(name) {
+        const n = name.toLowerCase();
+        if (n.includes('cnbc')) return 'source-cnbc';
+        if (n.includes('wsj') || n.includes('wall street')) return 'source-wsj';
+        if (n.includes('reuters')) return 'source-reuters';
+        if (n.includes('marketwatch')) return 'source-marketwatch';
+        if (n.includes('bloomberg')) return 'source-bloomberg';
+        if (n.includes('yahoo')) return 'source-yahoo';
+        if (n.includes('seeking')) return 'source-seeking';
+        if (n.includes('benzinga')) return 'source-benzinga';
+        if (n.includes('coindesk') || n.includes('cointelegraph')) return 'source-coindesk';
+        if (n.includes('zerohedge')) return 'source-zerohedge';
+        if (n.includes('federal reserve') || n.includes('fed')) return 'source-fed';
+        if (n.includes('bbc')) return 'source-bbc';
+        if (n.includes('ft') || n.includes('financial times')) return 'source-ft';
+        return 'source-default';
+    }
+
+    // ---- Time formatting ----
+    function formatTime(isoStr) {
+        const d = new Date(isoStr);
+        return d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+    }
+
+    function timeAgo(isoStr) {
+        const diff = Date.now() - new Date(isoStr).getTime();
+        const mins = Math.floor(diff / 60000);
+        if (mins < 1) return 'just now';
+        if (mins < 60) return `${mins}m ago`;
+        const hrs = Math.floor(mins / 60);
+        if (hrs < 24) return `${hrs}h ago`;
+        return `${Math.floor(hrs/24)}d ago`;
+    }
+
+    // ---- Article rendering ----
+    function renderArticle(a) {
+        const div = document.createElement('div');
+        div.className = 'article';
+        div.onclick = () => window.open(a.url, '_blank');
+
+        const sentColor = a.sentiment_label === 'bullish' ? 'var(--sentiment-bullish)' :
+                          a.sentiment_label === 'bearish' ? 'var(--sentiment-bearish)' :
+                          'var(--sentiment-neutral)';
+        const sentWidth = Math.abs(a.sentiment_score) * 100;
+
+        const tickerHtml = (a.tickers || []).map(t =>
+            `<span class="ticker-tag" onclick="event.stopPropagation(); window.nf.loadChart('${t}')">$${t}</span>`
+        ).join('');
+
+        div.innerHTML = `
+            <div class="article-importance ${a.importance}"></div>
+            <div class="article-time">${formatTime(a.published)}</div>
+            <div class="article-body">
+                <div>
+                    <span class="article-source ${sourceClass(a.source)}">${a.source}</span>
+                </div>
+                <div class="article-title">${escHtml(a.title)}</div>
+                ${a.summary ? `<div class="article-summary">${escHtml(a.summary)}</div>` : ''}
+                <div class="article-meta">
+                    ${tickerHtml}
+                    <span class="sentiment-badge ${a.sentiment_label}">${a.sentiment_label}</span>
+                    <span style="font-size:10px;color:var(--text-muted)">${timeAgo(a.published)}</span>
+                </div>
+            </div>
+            <div class="article-right">
+                <div class="sentiment-bar">
+                    <div class="sentiment-bar-fill" style="width:${sentWidth}%;background:${sentColor}"></div>
+                </div>
+            </div>
+        `;
+        return div;
+    }
+
+    function escHtml(s) {
+        const d = document.createElement('div');
+        d.textContent = s;
+        return d.innerHTML;
+    }
+
+    // ---- Filtering ----
+    function passesTimeFilter(a) {
+        if (state.activeTimeMinutes === 'all') return true;
+        const cutoff = Date.now() - (state.activeTimeMinutes * 60 * 1000);
+        return new Date(a.published).getTime() >= cutoff;
+    }
+
+    function applyFilters() {
+        let filtered = state.articles;
+
+        // Time filter first (biggest reducer)
+        if (state.activeTimeMinutes !== 'all') {
+            filtered = filtered.filter(passesTimeFilter);
+        }
+        if (state.activeCategory !== 'all') {
+            filtered = filtered.filter(a => a.category === state.activeCategory);
+        }
+        if (state.activeSentiment !== 'all') {
+            filtered = filtered.filter(a => a.sentiment_label === state.activeSentiment);
+        }
+        if (state.activeImportance !== 'all') {
+            filtered = filtered.filter(a => a.importance === state.activeImportance);
+        }
+        if (state.searchQuery) {
+            const q = state.searchQuery.toLowerCase();
+            filtered = filtered.filter(a =>
+                a.title.toLowerCase().includes(q) ||
+                (a.summary || '').toLowerCase().includes(q) ||
+                (a.tickers || []).some(t => t.toLowerCase().includes(q)) ||
+                a.source.toLowerCase().includes(q)
+            );
+        }
+
+        state.filteredArticles = filtered;
+        renderFeed();
+    }
+
+    function renderFeed() {
+        const container = dom.feedScroll;
+        container.innerHTML = '';
+        const articles = state.filteredArticles.slice(0, 500);
+        for (const a of articles) {
+            container.appendChild(renderArticle(a));
+        }
+        dom.feedCount.textContent = `${state.filteredArticles.length} articles`;
+    }
+
+    // ---- Top Stories ----
+    function renderTopStories() {
+        const high = state.articles.filter(a => a.importance === 'high').slice(0, 15);
+        if (high.length === 0) {
+            dom.tabTopStories.innerHTML = '<div style="color:var(--text-muted);font-size:12px;padding:20px;text-align:center;">No high-importance stories yet. They\'ll appear here as breaking news arrives.</div>';
+            return;
+        }
+        dom.tabTopStories.innerHTML = '';
+        for (const a of high) {
+            const div = document.createElement('div');
+            div.className = 'top-story';
+            div.onclick = () => window.open(a.url, '_blank');
+            div.innerHTML = `
+                <span class="article-source ${sourceClass(a.source)}">${a.source}</span>
+                <span class="sentiment-badge ${a.sentiment_label}" style="float:right">${a.sentiment_label}</span>
+                <div class="article-title">${escHtml(a.title)}</div>
+                <div class="article-time">${timeAgo(a.published)}</div>
+            `;
+            dom.tabTopStories.appendChild(div);
+        }
+    }
+
+    // ---- Alerts ----
+    function renderAlerts() {
+        dom.alertList.innerHTML = '';
+        for (const alert of state.alerts) {
+            const div = document.createElement('div');
+            div.className = 'alert-item';
+            div.innerHTML = `
+                <span class="alert-keyword">${escHtml(alert)}</span>
+                <button class="alert-remove" data-alert="${escHtml(alert)}">&#10005;</button>
+            `;
+            div.querySelector('.alert-remove').onclick = () => {
+                state.alerts = state.alerts.filter(a => a !== alert);
+                localStorage.setItem('nf_alerts', JSON.stringify(state.alerts));
+                renderAlerts();
+            };
+            dom.alertList.appendChild(div);
+        }
+    }
+
+    function checkAlerts(article) {
+        for (const keyword of state.alerts) {
+            const kw = keyword.toLowerCase();
+            const text = `${article.title} ${article.summary || ''} ${(article.tickers || []).map(t => '$'+t).join(' ')}`.toLowerCase();
+            if (text.includes(kw)) {
+                triggerAlert(article, keyword);
+                break;
+            }
+        }
+    }
+
+    function triggerAlert(article, keyword) {
+        // Flash the article visually
+        if (state.soundEnabled) playAlertSound();
+        if (state.voiceEnabled) {
+            speak(`Alert: ${keyword}. ${article.title}`);
+        }
+    }
+
+    // ---- Voice Squawk (TTS) ----
+    function speak(text) {
+        if (!('speechSynthesis' in window)) return;
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.rate = 1.1;
+        utterance.pitch = 0.9;
+        utterance.volume = 0.8;
+        // Prefer a professional-sounding voice
+        const voices = speechSynthesis.getVoices();
+        const preferred = voices.find(v => v.name.includes('Google') || v.name.includes('Microsoft') || v.name.includes('Samantha'));
+        if (preferred) utterance.voice = preferred;
+        speechSynthesis.speak(utterance);
+    }
+
+    function handleVoiceSquawk(article) {
+        if (!state.voiceEnabled) return;
+        // Only voice articles that are genuinely fresh (published < 10 min ago)
+        if (!isFreshForNotification(article)) return;
+        // Only voice high-importance
+        if (article.importance === 'high') {
+            const label = article.sentiment_label === 'bullish' ? 'Bullish' :
+                          article.sentiment_label === 'bearish' ? 'Bearish' : '';
+            speak(`${label} ${article.source}: ${article.title}`);
+            dom.voiceText.textContent = article.title;
+            dom.voiceSentiment.innerHTML = `<span class="sentiment-badge ${article.sentiment_label}">${article.sentiment_label}</span>`;
+        }
+    }
+
+    // ---- Sound ----
+    let audioCtx = null;
+    function playAlertSound() {
+        try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+            osc.frequency.setValueAtTime(1320, audioCtx.currentTime + 0.1);
+            gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
+            osc.start(audioCtx.currentTime);
+            osc.stop(audioCtx.currentTime + 0.4);
+        } catch(e) {}
+    }
+
+    function playHighImportanceSound() {
+        try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            // Two-tone alert
+            [0, 0.15].forEach((delay, i) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.frequency.setValueAtTime(i === 0 ? 660 : 880, audioCtx.currentTime + delay);
+                gain.gain.setValueAtTime(0.12, audioCtx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + 0.2);
+                osc.start(audioCtx.currentTime + delay);
+                osc.stop(audioCtx.currentTime + delay + 0.2);
+            });
+        } catch(e) {}
+    }
+
+    // ---- TradingView Chart ----
+    window.nf = {
+        loadChart: function(ticker) {
+            state.currentChartTicker = ticker;
+            // Switch to chart tab
+            $$('.sidebar-tab').forEach(t => t.classList.remove('active'));
+            document.querySelector('[data-tab="chart"]').classList.add('active');
+            dom.tabTopStories.classList.add('hidden');
+            dom.tabAiBrief.classList.add('hidden');
+            dom.tabZeroDte.classList.add('hidden');
+            dom.tabAlerts.classList.add('hidden');
+            dom.tabChart.classList.remove('hidden');
+
+            // Rebuild widget in a fresh container — TradingView widgets don't reinit
+            dom.chartWidget.innerHTML = '';
+            const container = document.createElement('div');
+            container.className = 'tradingview-widget-container';
+            container.style.height = '100%';
+            dom.chartWidget.appendChild(container);
+            const s = document.createElement('script');
+            s.src = 'https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js';
+            s.async = true;
+            s.textContent = JSON.stringify({
+                symbol: ticker,
+                width: "100%",
+                height: "100%",
+                locale: "en",
+                dateRange: "1D",
+                colorTheme: "dark",
+                isTransparent: true,
+                autosize: true,
+            });
+            container.appendChild(s);
+        }
+    };
+
+    // ---- WebSocket ----
+    function connectWS() {
+        const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+        const wsUrl = `${proto}://${location.host}/ws`;
+        state.ws = new WebSocket(wsUrl);
+
+        state.ws.onopen = () => {
+            state.connected = true;
+            dom.statusDot.classList.add('connected');
+            dom.statusText.textContent = 'CONNECTED';
+        };
+
+        state.ws.onclose = () => {
+            state.connected = false;
+            dom.statusDot.classList.remove('connected');
+            dom.statusText.textContent = 'RECONNECTING...';
+            setTimeout(connectWS, 3000);
+        };
+
+        state.ws.onerror = () => {
+            state.ws.close();
+        };
+
+        state.ws.onmessage = (event) => {
+            const data = JSON.parse(event.data);
+
+            if (data.type === 'init') {
+                // Initial payload with history — no voice/sound for these
+                state.articles = data.articles || [];
+                state.stats = data.stats || {};
+                state.initDone = true;
+                updateStats();
+                applyFilters();
+                renderTopStories();
+                return;
+            }
+
+            // Single new article
+            if (state.paused) return;
+
+            const article = data;
+            state.articles.unshift(article);
+            if (state.articles.length > 5000) state.articles.pop();
+
+            state.stats.total_articles = state.articles.length;
+            updateStats();
+
+            // Check if article passes current filters
+            if (passesFilter(article)) {
+                state.filteredArticles.unshift(article);
+                const el = renderArticle(article);
+                dom.feedScroll.prepend(el);
+                dom.feedCount.textContent = `${state.filteredArticles.length} articles`;
+            }
+
+            // Top stories
+            if (article.importance === 'high') {
+                renderTopStories();
+            }
+
+            // Voice, sound, and alerts ONLY for fresh articles after init
+            if (state.initDone && isFreshForNotification(article)) {
+                checkAlerts(article);
+                handleVoiceSquawk(article);
+                if (state.soundEnabled && article.importance === 'high') {
+                    playHighImportanceSound();
+                }
+            }
+        };
+    }
+
+    function passesFilter(a) {
+        if (!passesTimeFilter(a)) return false;
+        if (state.activeCategory !== 'all' && a.category !== state.activeCategory) return false;
+        if (state.activeSentiment !== 'all' && a.sentiment_label !== state.activeSentiment) return false;
+        if (state.activeImportance !== 'all' && a.importance !== state.activeImportance) return false;
+        if (state.searchQuery) {
+            const q = state.searchQuery.toLowerCase();
+            const text = `${a.title} ${a.summary || ''} ${(a.tickers||[]).join(' ')} ${a.source}`.toLowerCase();
+            if (!text.includes(q)) return false;
+        }
+        return true;
+    }
+
+    // Check if an article is fresh enough for voice/sound notifications.
+    // Must be published within last 10 minutes to avoid reading old backfill.
+    function isFreshForNotification(a) {
+        const ageMs = Date.now() - new Date(a.published).getTime();
+        return ageMs < 10 * 60 * 1000; // 10 minutes
+    }
+
+    function updateStats() {
+        dom.statArticles.textContent = state.articles.length;
+        dom.statFeeds.textContent = state.stats.active_feeds || '...';
+        dom.statSources.textContent = state.stats.feed_count || '...';
+    }
+
+    // ---- Event listeners ----
+
+    // Category filter
+    document.getElementById('categoryFilters').addEventListener('click', (e) => {
+        if (!e.target.classList.contains('filter-btn')) return;
+        $$('.filter-btn').forEach(b => b.classList.remove('active'));
+        e.target.classList.add('active');
+        state.activeCategory = e.target.dataset.cat;
+        applyFilters();
+    });
+
+    // Sentiment filter
+    dom.sentimentFilter.addEventListener('change', () => {
+        state.activeSentiment = dom.sentimentFilter.value;
+        applyFilters();
+    });
+
+    // Importance filter
+    dom.importanceFilter.addEventListener('change', () => {
+        state.activeImportance = dom.importanceFilter.value;
+        applyFilters();
+    });
+
+    // Time filter
+    const timeFilter = $('#timeFilter');
+    timeFilter.addEventListener('change', () => {
+        const val = timeFilter.value;
+        state.activeTimeMinutes = val === 'all' ? 'all' : parseInt(val);
+        applyFilters();
+    });
+
+    // Search
+    let searchTimer = null;
+    dom.searchInput.addEventListener('input', () => {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => {
+            state.searchQuery = dom.searchInput.value.trim();
+            applyFilters();
+        }, 250);
+    });
+
+    // Voice toggle
+    dom.btnVoice.addEventListener('click', () => {
+        state.voiceEnabled = !state.voiceEnabled;
+        dom.btnVoice.classList.toggle('active', state.voiceEnabled);
+        dom.voiceBar.classList.toggle('visible', state.voiceEnabled);
+        if (state.voiceEnabled) {
+            // Initialize speech synthesis
+            speechSynthesis.getVoices();
+            speak('Voice squawk enabled.');
+        } else {
+            speechSynthesis.cancel();
+        }
+    });
+
+    // Sound toggle
+    dom.btnSound.addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        dom.btnSound.classList.toggle('active', state.soundEnabled);
+        if (state.soundEnabled) playAlertSound();
+    });
+
+    // Pause toggle
+    dom.btnPause.addEventListener('click', () => {
+        state.paused = !state.paused;
+        dom.btnPause.classList.toggle('active', state.paused);
+        dom.btnPause.innerHTML = state.paused ? '&#9654;' : '&#9208;';
+    });
+
+    // Sidebar toggle
+    dom.btnSidebar.addEventListener('click', () => {
+        state.sidebarVisible = !state.sidebarVisible;
+        dom.sidebar.classList.toggle('hidden', !state.sidebarVisible);
+    });
+
+    // Sidebar tabs
+    $$('.sidebar-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            $$('.sidebar-tab').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            const tabName = tab.dataset.tab;
+            dom.tabTopStories.classList.toggle('hidden', tabName !== 'topstories');
+            dom.tabAiBrief.classList.toggle('hidden', tabName !== 'aibrief');
+            dom.tabZeroDte.classList.toggle('hidden', tabName !== 'zeroDte');
+            dom.tabAlerts.classList.toggle('hidden', tabName !== 'alerts');
+            dom.tabChart.classList.toggle('hidden', tabName !== 'chart');
+            if (tabName === 'aibrief' && !dom.briefContent._loaded) {
+                fetchBrief();
+            }
+            if (tabName === 'zeroDte' && !dom.zeroDteContent._loaded) {
+                fetchZeroDte();
+            }
+        });
+    });
+
+    // AI Brief
+    async function fetchBrief() {
+        const provider = dom.briefProvider.value;
+        dom.briefContent.innerHTML = '<div style="color:var(--text-muted);">Generating market brief...</div>';
+        try {
+            const resp = await fetch(`/api/brief?provider=${provider}`);
+            const data = await resp.json();
+            // Convert markdown-like bold to HTML
+            let html = data.brief
+                .replace(/\*\*(.+?)\*\*/g, '<strong style="color:var(--text-primary)">$1</strong>')
+                .replace(/\n/g, '<br>');
+            dom.briefContent.innerHTML = html;
+            dom.briefContent._loaded = true;
+            const ago = data.generated_at ? new Date(data.generated_at).toLocaleTimeString() : '?';
+            dom.briefMeta.innerHTML = `Generated at ${ago} by <strong>${data.model}</strong> (${data.provider}) from ${data.headline_count} headlines. Auto-refreshes every 5 min.`;
+        } catch(e) {
+            dom.briefContent.innerHTML = `<div style="color:var(--accent-red);">Error: ${e.message}</div>`;
+        }
+    }
+
+    // 0DTE Dashboard
+    const expirySelect = $('#expirySelect');
+    async function fetchZeroDte() {
+        const dte = expirySelect.value;
+        dom.zeroDteContent.innerHTML = '<div style="color:var(--text-muted);padding:20px;text-align:center;">Loading macro + GEX + whale data...<br>(takes ~15 sec)</div>';
+        try {
+            const resp = await fetch(`/api/zero-dte?dte=${dte}`);
+            const html = await resp.text();
+            dom.zeroDteContent.innerHTML = html;
+            dom.zeroDteContent._loaded = true;
+        } catch(e) {
+            dom.zeroDteContent.innerHTML = `<div style="color:var(--accent-red);">Error: ${e.message}</div>`;
+        }
+    }
+
+    dom.zeroDteRefreshBtn.addEventListener('click', () => {
+        dom.zeroDteContent._loaded = false;
+        fetchZeroDte();
+    });
+
+    expirySelect.addEventListener('change', () => {
+        dom.zeroDteContent._loaded = false;
+        fetchZeroDte();
+    });
+
+    dom.briefRefreshBtn.addEventListener('click', () => {
+        dom.briefContent._loaded = false;
+        fetchBrief();
+    });
+
+    dom.briefProvider.addEventListener('change', () => {
+        dom.briefContent._loaded = false;
+        fetchBrief();
+    });
+
+    // Auto-refresh brief every 5 minutes
+    setInterval(() => {
+        if (!dom.tabAiBrief.classList.contains('hidden')) {
+            fetchBrief();
+        }
+    }, 5 * 60 * 1000);
+
+    // Alert add
+    function addAlert() {
+        const keyword = dom.alertInput.value.trim();
+        if (keyword && !state.alerts.includes(keyword)) {
+            state.alerts.push(keyword);
+            localStorage.setItem('nf_alerts', JSON.stringify(state.alerts));
+            dom.alertInput.value = '';
+            renderAlerts();
+        }
+    }
+
+    dom.alertAddBtn.addEventListener('click', addAlert);
+    dom.alertInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') addAlert();
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT') return;
+        switch(e.key) {
+            case 'v': dom.btnVoice.click(); break;
+            case 's': dom.btnSound.click(); break;
+            case 'p': dom.btnPause.click(); break;
+            case '/': e.preventDefault(); dom.searchInput.focus(); break;
+            case 'Escape': dom.searchInput.blur(); dom.searchInput.value = ''; state.searchQuery = ''; applyFilters(); break;
+        }
+    });
+
+    // ---- Initialize ----
+    renderAlerts();
+    connectWS();
+
+    // Load default chart
+    setTimeout(() => window.nf.loadChart('SPY'), 1000);
+
+})();
+</script>
+
+</body>
+</html>

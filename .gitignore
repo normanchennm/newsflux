@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.pyo
+.python_packages/
+local.settings.json
+.env
+*.log
+newsflux_preview.html
+full_digest_preview.html
+zero_dte_preview.html
+technicals_preview.html
+email_preview.html
